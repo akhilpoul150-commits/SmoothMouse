@@ -12,3 +12,14 @@ jobs:
       - run: unzip -o SmoothMouse.zip -d p && cd p && gradle assembleDebug
       - uses: actions/upload-artifact@v4
         with: { name: SmoothMouse-apk, path: p/build/outputs/apk/debug/*.apk }
+  laptop:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: '10.0.x' }
+      - run: |
+          Expand-Archive SmoothMouse.zip p
+          dotnet publish p/laptop -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o out
+      - uses: actions/upload-artifact@v4
+        with: { name: SmoothMouse-laptop, path: out/SmoothMouseLink.exe }
